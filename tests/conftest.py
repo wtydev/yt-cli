@@ -18,7 +18,7 @@ FIX = Path(__file__).parent / "fixtures"
 
 
 def fixture(name: str):
-    return json.loads((FIX / name).read_text())
+    return json.loads((FIX / name).read_text(encoding="utf-8"))
 
 
 class FakeHttp:

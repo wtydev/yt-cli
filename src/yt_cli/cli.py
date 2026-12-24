@@ -384,6 +384,8 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
+    for stream in (sys.stdout, sys.stderr):  # Windows pipes default to a legacy code page that can't write emoji titles
+        stream.reconfigure(encoding="utf-8")
     args = parser().parse_args(argv)
     data, render = args.fn(args)
     if args.json:

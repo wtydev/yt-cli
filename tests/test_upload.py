@@ -29,11 +29,12 @@ def media(tmp_path):
 def test_build_from_json_with_flag_override(media):
     meta = media / "meta.json"
     meta.write_text(json.dumps({"file": "v.mp4", "title": "From JSON", "tags": "a, b", "category": "education",
-                                "thumbnail": "t.png", "synthetic_media": True}))
+                                "description": "Café 🎬", "thumbnail": "t.png", "synthetic_media": True},
+                               ensure_ascii=False), encoding="utf-8")
     spec = upload.UploadSpec.build(str(meta), {"title": "Override", "privacy": None})
     assert spec.title == "Override"
     assert spec.file == str(media / "v.mp4")
-    assert spec.tags == ["a", "b"] and spec.category == "27"
+    assert spec.tags == ["a", "b"] and spec.category == "27" and spec.description == "Café 🎬"
     b = spec.body()
     assert b["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
                            "containsSyntheticMedia": True}

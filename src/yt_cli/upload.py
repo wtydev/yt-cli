@@ -66,7 +66,7 @@ class UploadSpec:
         base = Path(".")
         if meta_file:
             p = Path(meta_file)
-            data = json.loads(p.read_text())
+            data = json.loads(p.read_text(encoding="utf-8"))
             base = p.parent
             unknown = set(data) - {f.name for f in fields(cls)}
             if unknown:

@@ -141,7 +141,7 @@ def test_policies_need_agree_without_a_terminal(monkeypatch):
     with pytest.raises(SystemExit, match="--agree"):
         auth.accept_policies()
     auth.accept_policies(agree=True)
-    assert json.loads(config.acceptance_path().read_text())["version"] == config.POLICY_VERSION
+    assert json.loads(config.acceptance_path().read_text(encoding="utf-8"))["version"] == config.POLICY_VERSION
 
 
 def test_new_policy_version_asks_again(monkeypatch):

@@ -22,9 +22,9 @@ REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 def save(creds: Credentials, channel: str) -> None:
     path = config.token_path(channel)
     path.parent.mkdir(parents=True, exist_ok=True)
-    os.chmod(path.parent, 0o700)
+    os.chmod(path.parent, 0o700)  # no effect on Windows: there the user profile's own ACL keeps other users out
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(creds.to_json())
 
 
@@ -41,7 +41,7 @@ deleted within 30 days, and you can revoke access any time with `yt revoke <chan
 
 def policies_accepted() -> bool:
     try:
-        return json.loads(config.acceptance_path().read_text()).get("version") == config.POLICY_VERSION
+        return json.loads(config.acceptance_path().read_text(encoding="utf-8")).get("version") == config.POLICY_VERSION
     except (OSError, ValueError):
         return False
 
@@ -60,7 +60,7 @@ def accept_policies(agree: bool = False, ask=input) -> None:
     path = config.acceptance_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"version": config.POLICY_VERSION,
-                                "accepted_at": datetime.now(UTC).isoformat(timespec="seconds")}))
+                                "accepted_at": datetime.now(UTC).isoformat(timespec="seconds")}), encoding="utf-8")
 
 
 def login(channel: str, monetary: bool = False) -> Credentials:
@@ -125,7 +125,7 @@ def revoke(channel: str) -> dict:
     had_token = path.exists()
     revoked = None
     if had_token:
-        tok = json.loads(path.read_text())
+        tok = json.loads(path.read_text(encoding="utf-8"))
         token = tok.get("refresh_token") or tok.get("token")
         resp = requests.post(REVOKE_URL, data={"token": token}, timeout=30,
                              headers={"Content-Type": "application/x-www-form-urlencoded"})

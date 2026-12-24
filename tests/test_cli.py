@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 
 import pytest
 
@@ -21,6 +24,17 @@ def test_json_flag_before_or_after_subcommand(capsys):
     for argv in (["--json", "channels"], ["channels", "--json"]):
         cli.main(argv)
         assert json.loads(capsys.readouterr().out)[0]["channel_id"] == "UC1"
+
+
+def test_piped_output_is_utf8_under_a_legacy_code_page():
+    """A Windows pipe defaults to cp1252, which has no emoji."""
+    conn = db.connect()
+    upsert(conn, "channels", [{"name": "mychannel", "channel_id": "UC1", "title": "Café 🎬"}], ["name"])
+    conn.commit()
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+    for flags in (["--json"], []):
+        r = subprocess.run([sys.executable, "-m", "yt_cli.cli", *flags, "channels"], capture_output=True, env=env)
+        assert r.returncode == 0 and "Café 🎬" in r.stdout.decode("utf-8"), r.stderr.decode("utf-8", "replace")
 
 
 def test_scorecard_table_and_json(capsys):

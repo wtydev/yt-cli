@@ -96,7 +96,7 @@ def test_incremental_daily_window(conn):
 
 
 def test_reach_aggregation_and_newer_report_wins(conn):
-    text = (FIX / "reach_20261120.csv").read_text()
+    text = (FIX / "reach_20261120.csv").read_text(encoding="utf-8")
     sync.ingest_reach_csv(conn, "UC", text, "2026-11-22T10:00:00Z")
     imp, clicks = conn.execute(
         "SELECT impressions, clicks FROM reach_daily WHERE video_id='vidShort001'").fetchone()
@@ -167,7 +167,7 @@ def test_failed_traffic_detail_keeps_previous_rows(conn):
 
 
 def test_empty_reach_reissue_clears_its_period(conn):
-    text = (FIX / "reach_20261120.csv").read_text()
+    text = (FIX / "reach_20261120.csv").read_text(encoding="utf-8")
     sync.ingest_reach_csv(conn, "UC", text, "2026-11-22T10:00:00Z", ["2026-11-20"])
     header_only = text.splitlines()[0] + "\n"
     sync.ingest_reach_csv(conn, "UC", header_only, "2026-11-23T10:00:00.5Z", ["2026-11-20"])
